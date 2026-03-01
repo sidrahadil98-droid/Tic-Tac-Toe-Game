@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Tic–Tac–Toe · classic 3‑in‑row · level unlock</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a1c2a 0%, #03111b 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 1rem;
+        }
+
+        /* menu bar */
+        .menu-bar {
+            width: 100%;
+            max-width: 1400px;
+            margin: 1rem auto 0.2rem auto;
+            padding: 0.8rem 2.5rem;
+            background: rgba(18, 45, 62, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid #3f7a9c;
+            border-radius: 100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 15px 30px -10px black;
+        }
+
+        .game-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 2rem;
+            font-weight: 600;
+            color: #e0f0ff;
+            text-shadow: 0 2px 8px #000c1a;
+        }
+        .game-title span { font-size: 2.3rem; filter: drop-shadow(0 0 8px #8acbff); }
+
+        .menu-right {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .menu-options {
+            display: flex;
+            gap: 15px;
+            background: #0c2e3f;
+            padding: 0.4rem 1.2rem;
+            border-radius: 60px;
+            border: 1px solid #357e9e;
+        }
+        .menu-item {
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: 500;
+            padding: 0.5rem 1.5rem;
+            border-radius: 40px;
+            color: #c6e1f5;
+            cursor: pointer;
+            transition: 0.1s;
+            white-space: nowrap;
+        }
+        .menu-item.active-menu {
+            background: #296f90;
+            color: white;
+            box-shadow: inset 0 2px 6px #00000077, 0 5px 0 #0a2836;
+            transform: translateY(-2px);
+        }
+        .menu-item select {
+            background: #1a4a60;
+            border: 1px solid #5fa3c7;
+            border-radius: 40px;
+            padding: 0.3rem 0.8rem;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .start-btn {
+            background: #2f7d5a;
+            border: none;
+            padding: 0.7rem 2.2rem;
+            border-radius: 60px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            box-shadow: 0 8px 0 #15422f, 0 8px 18px black;
+            cursor: pointer;
+            transition: 0.08s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #67c29b;
+        }
+        .start-btn:active { transform: translateY(6px); box-shadow: 0 2px 0 #15422f; }
+
+        /* main card */
+        .game-card {
+            background: rgba(22, 50, 68, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid #3e7b9c;
+            border-radius: 3.5rem;
+            padding: 1.8rem 2rem 2.2rem 2rem;
+            box-shadow: 0 35px 55px -15px #000000;
+            max-width: 1200px;
+            width: fit-content;
+            margin: 1rem auto;
+            transition: all 0.2s;
+            overflow-x: auto;
+        }
+
+        h1 { text-align: center; color: #eaf5ff; margin-bottom: 0.2rem; }
+
+        /* level + scoreboard */
+        .level-score-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1c3d50;
+            border-radius: 60px;
+            padding: 0.5rem 2rem;
+            margin: 0.5rem 0 1rem 0;
+            border: 1px solid #3887a8;
+            color: #def2ff;
+            font-size: 1.4rem;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .level-badge {
+            background: #0e2f40;
+            padding: 0.5rem 1.8rem;
+            border-radius: 40px;
+            border: 2px solid #ffb570;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+        .score-pair {
+            display: flex;
+            gap: 30px;
+        }
+
+        .status-area {
+            background: #1c3d50;
+            border-radius: 60px;
+            padding: 0.7rem 2rem;
+            margin: 0.5rem 0 1rem 0;
+            font-size: 1.8rem;
+            color: #def2ff;
+            box-shadow: inset 0 4px 8px #00000099;
+            border: 1px solid #3887a8;
+            min-height: 5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        /* dynamic board grid */
+        .board {
+            display: grid;
+            gap: 12px;
+            justify-content: center;
+            margin: 1.5rem 0;
+            transition: 0.2s;
+            padding: 10px;
+        }
+        .cell {
+            background: #1f4a60;
+            border-radius: 20px;
+            box-shadow: 0 8px 0 #082b39, 0 6px 16px black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 4px 8px black;
+            cursor: pointer;
+            border: 1px solid #4694b9;
+            aspect-ratio: 1 / 1;
+            width: 90px;
+            transition: 0.07s;
+        }
+        .cell:active:not(.disabled-cell) { transform: translateY(4px); box-shadow: 0 4px 0 #082b39; }
+        .cell.X-move { color: #bbe8ff; text-shadow: 0 0 18px #48b5ff; }
+        .cell.O-move { color: #ffddb0; text-shadow: 0 0 18px #ffa759; }
+        .disabled-cell { cursor: not-allowed; filter: brightness(0.85); transform: translateY(3px); }
+        .winner-glow.X-move { box-shadow: 0 0 0 3px #84d3ff, 0 8px 0 #082b39; }
+        .winner-glow.O-move { box-shadow: 0 0 0 3px #ffbb77, 0 8px 0 #082b39; }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0 10px 0;
+            flex-wrap: wrap;
+        }
+        button {
+            background: #1f4f68;
+            border: none;
+            padding: 0.8rem 2.5rem;
+            border-radius: 50px;
+            font-size: 1.5rem;
+            color: white;
+            box-shadow: 0 8px 0 #0c2b38;
+            cursor: pointer;
+            border: 1px solid #3e87ab;
+        }
+        button:active { transform: translateY(6px); box-shadow: 0 2px 0 #0c2b38; }
+
+        /* congrats overlay */
+        .congrats-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 10, 20, 0.7);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.2s;
+        }
+        .congrats-overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .celebration-card {
+            background: linear-gradient(145deg, #1d485f, #0e3040);
+            border: 4px solid #ffd966;
+            border-radius: 70px;
+            padding: 2rem 3rem;
+            box-shadow: 0 40px 70px #000000cc;
+            text-align: center;
+            color: #fff6e0;
+            max-width: 500px;
+        }
+        .celebration-card h2 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+        .points-display {
+            background: #092d3c;
+            border-radius: 60px;
+            padding: 1rem 2rem;
+            margin: 1.5rem 0;
+            font-size: 2rem;
+            border: 2px solid #ffb570;
+        }
+        .close-celebration {
+            background: #ffbb2e;
+            border: none;
+            font-size: 1.8rem;
+            padding: 0.8rem 2.5rem;
+            border-radius: 60px;
+            box-shadow: 0 6px 0 #a55800;
+            cursor: pointer;
+        }
+        .footer {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0.2rem auto 1rem auto;
+            padding: 1rem 2rem;
+            background: rgba(16, 45, 60, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid #2f6e8f;
+            border-radius: 100px;
+            display: flex;
+            justify-content: space-between;
+            color: #b7d6ea;
+            font-size: 1.2rem;
+        }
+        @media (max-width: 700px) {
+            .cell { width: 65px; font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- congrats overlay -->
+    <div class="congrats-overlay" id="congratsOverlay">
+        <div class="celebration-card">
+            <h2 id="winnerMessage">🏆 X WINS</h2>
+            <div class="points-display" id="pointsDisplay">points <span id="winnerPoints">0</span></div>
+            <button class="close-celebration" id="closeCelebrationBtn">▶ CONTINUE ▶</button>
+        </div>
+    </div>
+
+    <!-- menu bar -->
+    <div class="menu-bar">
+        <div class="game-title"><span>🎮</span> TicTacToe · 3‑in‑row</div>
+        <div class="menu-right">
+            <div class="menu-options">
+                <button class="menu-item active-menu" id="menuPvP">👥 PvP</button>
+                <button class="menu-item" id="menuAI">🤖 vs AI</button>
+                <select id="menuDifficulty" class="menu-item">
+                    <option value="easy">🐣 Easy</option>
+                    <option value="medium" selected>⚖️ Medium</option>
+                    <option value="hard">🧠 Hard</option>
+                </select>
+                <select id="menuSpeed" class="menu-item">
+                    <option value="slow">🐢 Slow</option>
+                    <option value="medium" selected>⚡ Medium</option>
+                    <option value="fast">🚀 Fast</option>
+                </select>
+            </div>
+            <button class="start-btn" id="startGameBtn"><span>▶</span> START</button>
+        </div>
+    </div>
+
+    <main class="game-card">
+        <h1>⚡ only 3 in a row wins ⚡</h1>
+
+        <!-- level + scoreboard -->
+        <div class="level-score-row">
+            <div class="level-badge" id="levelDisplay">LEVEL 1</div>
+            <div class="score-pair">
+                <span>❌ X <span id="scoreX">0</span></span>
+                <span>⭕ O <span id="scoreO">0</span></span>
+                <span>⚖️ draws <span id="scoreDraw">0</span></span>
+            </div>
+        </div>
+
+        <div class="status-area" id="statusMessage">Game starts automatically</div>
+
+        <!-- dynamic board -->
+        <div class="board" id="board"></div>
+
+        <div class="controls">
+            <button id="resetBtn"><span>⟳</span> restart level</button>
+            <button id="resetScoreBtn"><span>🗑️</span> reset all</button>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div>© 2026 · 3‑tic‑takni · level 2 = 4x4 but still 3‑in‑row</div>
+        <div>win level 1 to unlock level 2 · lose/drop = back to 1</div>
+    </footer>
+
+    <script>
+        (function() {
+            // ---------- STATE ----------
+            let boardSize = 3;              // 3 for level 1, 4 for level 2
+            let board = [];
+            let currentPlayer = 'X';
+            let gameActive = true;           // auto active
+            let winnerCombination = null;
+
+            let winsX = 0, winsO = 0, draws = 0;
+
+            let currentLevel = 1;  // 1 = 3x3, 2 = 4x4
+
+            // mode & ai
+            let selectedMode = 'pvp';
+            let selectedDifficulty = 'medium';
+            let selectedSpeed = 'medium';
+
+            // DOM elements
+            const boardContainer = document.getElementById('board');
+            const statusDiv = document.getElementById('statusMessage');
+            const resetBtn = document.getElementById('resetBtn');
+            const resetScoreBtn = document.getElementById('resetScoreBtn');
+            const scoreXSpan = document.getElementById('scoreX');
+            const scoreOSpan = document.getElementById('scoreO');
+            const scoreDrawSpan = document.getElementById('scoreDraw');
+            const levelDisplay = document.getElementById('levelDisplay');
+
+            const menuPvP = document.getElementById('menuPvP');
+            const menuAI = document.getElementById('menuAI');
+            const menuDifficulty = document.getElementById('menuDifficulty');
+            const menuSpeed = document.getElementById('menuSpeed');
+            const startBtn = document.getElementById('startGameBtn');
+
+            // congrats
+            const congratsOverlay = document.getElementById('congratsOverlay');
+            const winnerMessage = document.getElementById('winnerMessage');
+            const winnerPoints = document.getElementById('winnerPoints');
+            const closeCelebrationBtn = document.getElementById('closeCelebrationBtn');
+
+            // ---------- helper: initialize board ----------
+            function createEmptyBoard(size) {
+                return Array(size).fill().map(() => Array(size).fill(''));
+            }
+
+            // ---------- render board ----------
+            function renderBoard() {
+                boardContainer.style.gridTemplateColumns = `repeat(${boardSize}, 1fr)`;
+                boardContainer.innerHTML = '';
+                for (let r = 0; r < boardSize; r++) {
+                    for (let c = 0; c < boardSize; c++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        cell.dataset.row = r;
+                        cell.dataset.col = c;
+                        cell.textContent = board[r][c] || '';
+                        if (board[r][c] === 'X') cell.classList.add('X-move');
+                        else if (board[r][c] === 'O') cell.classList.add('O-move');
+                        if (!gameActive || board[r][c] !== '' || winnerCombination) {
+                            cell.classList.add('disabled-cell');
+                        }
+                        // highlight winner cells (only first of combo for simplicity)
+                        if (winnerCombination) {
+                            for (let [wr, wc] of winnerCombination) {
+                                if (wr === r && wc === c) cell.classList.add('winner-glow');
+                            }
+                        }
+                        boardContainer.appendChild(cell);
+                        cell.addEventListener('click', cellClickHandler);
+                    }
+                }
+                scoreXSpan.textContent = winsX;
+                scoreOSpan.textContent = winsO;
+                scoreDrawSpan.textContent = draws;
+                levelDisplay.textContent = `LEVEL ${currentLevel}`;
+            }
+
+            // ---------- WIN CHECK: only 3 in a row (for any board size) ----------
+            function checkThreeInARow() {
+                const size = boardSize;
+                // Check all rows
+                for (let r = 0; r < size; r++) {
+                    for (let c = 0; c <= size - 3; c++) {
+                        const val = board[r][c];
+                        if (val && board[r][c+1] === val && board[r][c+2] === val) {
+                            winnerCombination = [[r,c], [r,c+1], [r,c+2]];
+                            return val;
+                        }
+                    }
+                }
+                // Check all columns
+                for (let c = 0; c < size; c++) {
+                    for (let r = 0; r <= size - 3; r++) {
+                        const val = board[r][c];
+                        if (val && board[r+1][c] === val && board[r+2][c] === val) {
+                            winnerCombination = [[r,c], [r+1,c], [r+2,c]];
+                            return val;
+                        }
+                    }
+                }
+                // Check diagonals (top-left to bottom-right)
+                for (let r = 0; r <= size - 3; r++) {
+                    for (let c = 0; c <= size - 3; c++) {
+                        const val = board[r][c];
+                        if (val && board[r+1][c+1] === val && board[r+2][c+2] === val) {
+                            winnerCombination = [[r,c], [r+1,c+1], [r+2,c+2]];
+                            return val;
+                        }
+                    }
+                }
+                // Check anti-diagonals (top-right to bottom-left)
+                for (let r = 0; r <= size - 3; r++) {
+                    for (let c = 2; c < size; c++) {
+                        const val = board[r][c];
+                        if (val && board[r+1][c-1] === val && board[r+2][c-2] === val) {
+                            winnerCombination = [[r,c], [r+1,c-1], [r+2,c-2]];
+                            return val;
+                        }
+                    }
+                }
+                return null;
+            }
+
+            // ---------- check draw (board full) ----------
+            function isBoardFull() {
+                for (let r = 0; r < boardSize; r++) {
+                    for (let c = 0; c < boardSize; c++) {
+                        if (board[r][c] === '') return false;
+                    }
+                }
+                return true;
+            }
+
+            // ---------- evaluate after move ----------
+            function evaluateAfterMove() {
+                const winner = checkThreeInARow();
+                if (winner) {
+                    gameActive = false;
+                    if (winner === 'X') winsX++;
+                    else winsO++;
+                    statusDiv.innerHTML = `🎉 ${winner} wins! (3 in a row)`;
+                    renderBoard();
+                    winnerMessage.innerHTML = winner === 'X' ? '❌ X WINS! ❌' : '⭕ O WINS! ⭕';
+                    winnerPoints.textContent = winner === 'X' ? winsX : winsO;
+                    congratsOverlay.classList.add('show');
+                    return;
+                }
+                if (isBoardFull()) {
+                    gameActive = false;
+                    draws++;
+                    statusDiv.innerHTML = `🤝 Draw!`;
+                    renderBoard();
+                    winnerMessage.innerHTML = '🤝 DRAW 🤝';
+                    winnerPoints.textContent = '0';
+                    congratsOverlay.classList.add('show');
+                    return;
+                }
+                winnerCombination = null;
+                statusDiv.innerHTML = `Your turn · ${currentPlayer}`;
+                renderBoard();
+            }
+
+            // ---------- auto restart (continue after congrats) ----------
+            function autoRestart() {
+                const winner = checkThreeInARow(); // still valid
+                const full = isBoardFull();
+
+                if (currentLevel === 1 && (winner === 'X' || winner === 'O')) {
+                    // win on level 1 -> go to level 2
+                    currentLevel = 2;
+                    boardSize = 4;
+                } else if (currentLevel === 2) {
+                    if (winner === 'X' || winner === 'O') {
+                        // win on level 2 -> stay level 2 (max)
+                        boardSize = 4;
+                    } else {
+                        // draw or no win on level 2 -> fall back to level 1
+                        currentLevel = 1;
+                        boardSize = 3;
+                    }
+                } // level 1 draw stays level 1
+
+                // special case: if on level 2 and opponent (O) wins, also fall back (X didn't win)
+                if (currentLevel === 2 && winner === 'O') {
+                    currentLevel = 1;
+                    boardSize = 3;
+                }
+
+                board = createEmptyBoard(boardSize);
+                currentPlayer = 'X';
+                gameActive = true;
+                winnerCombination = null;
+                statusDiv.innerHTML = `Your turn · X · level ${currentLevel}`;
+                renderBoard();
+                congratsOverlay.classList.remove('show');
+            }
+
+            // ---------- human move ----------
+            function handleHumanMove(row, col) {
+                if (!gameActive || board[row][col] !== '') return false;
+                board[row][col] = currentPlayer;
+                evaluateAfterMove();
+                if (gameActive) {
+                    currentPlayer = (currentPlayer === 'X' ? 'O' : 'X');
+                    statusDiv.innerHTML = `Your turn · ${currentPlayer}`;
+                    renderBoard();
+                    if (selectedMode === 'ai' && currentPlayer === 'O' && gameActive) {
+                        setTimeout(() => makeAIMove(), getAIDelay());
+                    }
+                }
+                return true;
+            }
+
+            function cellClickHandler(e) {
+                if (!gameActive) return;
+                const row = parseInt(e.currentTarget.dataset.row);
+                const col = parseInt(e.currentTarget.dataset.col);
+                if (board[row][col] !== '') return;
+                if (selectedMode === 'ai' && currentPlayer === 'O') {
+                    statusDiv.innerHTML = '🤖 AI thinking...';
+                    return;
+                }
+                handleHumanMove(row, col);
+            }
+
+            // AI helpers
+            function getAIDelay() {
+                if (selectedSpeed === 'slow') return 700;
+                if (selectedSpeed === 'medium') return 350;
+                return 130;
+            }
+
+            function makeAIMove() {
+                if (!gameActive || currentPlayer !== 'O') return;
+                let empty = [];
+                for (let r=0; r<boardSize; r++) {
+                    for (let c=0; c<boardSize; c++) {
+                        if (board[r][c]==='') empty.push([r,c]);
+                    }
+                }
+                if (empty.length===0) return;
+                let chosen;
+                if (selectedDifficulty === 'easy') {
+                    chosen = empty[Math.floor(Math.random() * empty.length)];
+                } else {
+                    chosen = empty[Math.floor(Math.random() * empty.length)];
+                }
+                const [row, col] = chosen;
+                board[row][col] = 'O';
+                evaluateAfterMove();
+                if (gameActive) {
+                    currentPlayer = 'X';
+                    statusDiv.innerHTML = `Your turn · X`;
+                    renderBoard();
+                } else {
+                    renderBoard();
+                }
+            }
+
+            // reset board (keep scores, same level)
+            function resetBoard() {
+                board = createEmptyBoard(boardSize);
+                currentPlayer = 'X';
+                gameActive = true;
+                winnerCombination = null;
+                statusDiv.innerHTML = `Your turn · X · level ${currentLevel}`;
+                renderBoard();
+                congratsOverlay.classList.remove('show');
+            }
+
+            // reset everything
+            function resetScores() {
+                winsX = 0; winsO = 0; draws = 0;
+                currentLevel = 1;
+                boardSize = 3;
+                board = createEmptyBoard(3);
+                currentPlayer = 'X';
+                gameActive = true;
+                winnerCombination = null;
+                statusDiv.innerHTML = `Your turn · X · level 1`;
+                renderBoard();
+            }
+
+            // start from menu
+            function startGame() {
+                selectedMode = menuPvP.classList.contains('active-menu') ? 'pvp' : 'ai';
+                selectedDifficulty = menuDifficulty.value;
+                selectedSpeed = menuSpeed.value;
+
+                currentLevel = 1;
+                boardSize = 3;
+                board = createEmptyBoard(3);
+                currentPlayer = 'X';
+                gameActive = true;
+                winnerCombination = null;
+                statusDiv.innerHTML = `Your turn · X · level 1`;
+                renderBoard();
+                congratsOverlay.classList.remove('show');
+            }
+
+            menuPvP.addEventListener('click', () => {
+                menuPvP.classList.add('active-menu');
+                menuAI.classList.remove('active-menu');
+            });
+            menuAI.addEventListener('click', () => {
+                menuAI.classList.add('active-menu');
+                menuPvP.classList.remove('active-menu');
+            });
+
+            startBtn.addEventListener('click', startGame);
+            resetBtn.addEventListener('click', resetBoard);
+            resetScoreBtn.addEventListener('click', resetScores);
+            closeCelebrationBtn.addEventListener('click', () => {
+                congratsOverlay.classList.remove('show');
+                autoRestart();
+            });
+
+            // ---------- FIRST TIME AUTO START ----------
+            board = createEmptyBoard(3);
+            gameActive = true;
+            currentLevel = 1;
+            boardSize = 3;
+            statusDiv.innerHTML = 'Your turn · X · level 1';
+            renderBoard();
+        })();
+    </script>
+</body>
+</html>
